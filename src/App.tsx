@@ -16,6 +16,7 @@ import { useRealtimeSync } from "@/hooks/useRealtimeSync";
 
 // Separate importers so we can preload them without re-creating the lazy component
 const importDashboard = () => import("./pages/Dashboard");
+const importComercial = () => import("./pages/Comercial");
 const importFunil = () => import("./pages/Funil");
 const importClientesAtivos = () => import("./pages/ClientesAtivos");
 const importProjetos = () => import("./pages/Projetos");
@@ -36,6 +37,7 @@ const importChurn = () => import("./pages/Churn");
 
 const Dashboard = lazy(importDashboard);
 const Churn = lazy(importChurn);
+const Comercial = lazy(importComercial);
 const Funil = lazy(importFunil);
 const ClientesAtivos = lazy(importClientesAtivos);
 const Projetos = lazy(importProjetos);
@@ -93,6 +95,7 @@ function usePreloadAllPages() {
   useEffect(() => {
     const preload = () => {
       importDashboard();
+      importComercial();
       importFunil();
       importClientesAtivos();
       importProjetos();
@@ -157,6 +160,7 @@ function AppRoutes() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/comercial" element={<ProtectedRoute><Comercial /></ProtectedRoute>} />
           <Route path="/funil" element={<ProtectedRoute><Funil /></ProtectedRoute>} />
           <Route path="/clientes" element={<ProtectedRoute><ClientesAtivos /></ProtectedRoute>} />
           <Route path="/projetos" element={<ProtectedRoute><Projetos /></ProtectedRoute>} />
