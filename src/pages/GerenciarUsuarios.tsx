@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { UserPlus, User as UserIcon, Shield, Search, CheckCircle2, Copy, Check, Mail, Pencil, Trash2 } from 'lucide-react';
+import { UserPlus, User as UserIcon, Shield, Search, CheckCircle2, Copy, Check, Mail, Pencil, Trash2, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAllProfiles, useAdminUpdateUser, type Profile, type AdminUserUpdate } from '@/hooks/useProfile';
 import { useAuth } from '@/hooks/useAuth';
@@ -398,6 +398,127 @@ function DeleteDialog({ profile, onClose }: DeleteDialogProps) {
   );
 }
 
+// ── Reset password dialog ─────────────────────────────────────────────────────
+
+interface ResetPasswordDialogProps {
+  profile: Profile | null;
+  onClose: () => void;
+}
+
+function ResetPasswordDialog({ profile, onClose }: ResetPasswordDialogProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [password, setPassword] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleClose = () => {
+    if (submitting) return;
+    setPassword(null);
+    setCopied(false);
+    onClose();
+  };
+
+  const handleReset = async () => {
+    if (!profile) return;
+    setSubmitting(true);
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+      if (!token) throw new Error('Sessão inválida');
+
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const res = await fetch(`${supabaseUrl}/functions/v1/admin-reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ user_id: profile.id }),
+      });
+
+      const body = await res.json();
+      if (!res.ok) {
+        toast.error(body.error ?? 'Não foi possível resetar a senha.');
+      } else {
+        setPassword(body.temp_password);
+      }
+    } catch {
+      toast.error('Erro inesperado. Tente novamente.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCopy = () => {
+    if (!password) return;
+    navigator.clipboard.writeText(password).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  return (
+    <Dialog open={!!profile} onOpenChange={(v) => { if (!v) handleClose(); }}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle>Resetar senha</DialogTitle>
+        </DialogHeader>
+
+        <DialogBody>
+          {password ? (
+            <div className="pt-1">
+              <p className="text-sm font-medium text-foreground mb-1.5">Senha temporária</p>
+              <div className="flex items-center gap-2">
+                <code className="flex-1 h-10 px-3 flex items-center border border-input rounded-xl text-sm font-mono bg-muted text-foreground tracking-wider select-all">
+                  {password}
+                </code>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="h-10 w-10 flex items-center justify-center border border-input rounded-xl hover:bg-muted transition-all flex-shrink-0"
+                  title="Copiar senha"
+                >
+                  {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4 text-muted-foreground" />}
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">
+                Entregue esta senha a {profile?.full_name ?? 'este usuário'}. A troca será obrigatória no próximo acesso.
+              </p>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground pt-1">
+              Gerar uma nova senha temporária para{' '}
+              <span className="font-medium text-foreground">{profile?.full_name ?? 'este usuário'}</span>?
+              A senha atual deixará de funcionar.
+            </p>
+          )}
+        </DialogBody>
+
+        <DialogFooter>
+          <button
+            type="button"
+            onClick={handleClose}
+            disabled={submitting}
+            className="h-9 px-4 border border-input rounded-xl text-sm text-foreground hover:bg-muted transition-all"
+          >
+            {password ? 'Fechar' : 'Cancelar'}
+          </button>
+          {!password && (
+            <button
+              type="button"
+              onClick={handleReset}
+              disabled={submitting}
+              className="h-9 px-4 bg-primary text-primary-foreground rounded-xl text-sm font-medium hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-2"
+            >
+              {submitting && (
+                <span className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+              )}
+              Resetar senha
+            </button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 export default function GerenciarUsuarios() {
@@ -407,6 +528,9 @@ export default function GerenciarUsuarios() {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<Profile | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Profile | null>(null);
+
+  const [resetTarget, setResetTarget] = useState<Profile | null>(null);
+  const isAdmin = profiles.some((p) => p.id === currentUser?.id && p.role === 'admin');
 
   const filtered = profiles.filter((p) => {
     const q = search.toLowerCase();
@@ -463,7 +587,7 @@ export default function GerenciarUsuarios() {
           ) : (
             <div className="divide-y divide-border">
               {/* Header row */}
-              <div className="grid grid-cols-[1fr_140px_72px] gap-4 px-5 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              <div className="grid grid-cols-[1fr_140px_104px] gap-4 px-5 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 <span>Usuário</span>
                 <span className="hidden sm:block">Membro desde</span>
                 <span />
@@ -474,7 +598,7 @@ export default function GerenciarUsuarios() {
                 return (
                   <div
                     key={profile.id}
-                    className="grid grid-cols-[1fr_auto_auto] sm:grid-cols-[1fr_140px_72px] gap-4 px-5 py-4 items-center hover:bg-muted/30 transition-colors"
+                    className="grid grid-cols-[1fr_auto_auto] sm:grid-cols-[1fr_140px_104px] gap-4 px-5 py-4 items-center hover:bg-muted/30 transition-colors"
                   >
                     {/* User info */}
                     <div className="flex items-center gap-3 min-w-0">
@@ -518,6 +642,16 @@ export default function GerenciarUsuarios() {
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
+                      {isAdmin && !isMe && (
+                        <button
+                          type="button"
+                          onClick={() => setResetTarget(profile)}
+                          title="Resetar senha"
+                          className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+                        >
+                          <KeyRound className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                       {!isMe && (
                         <button
                           type="button"
@@ -543,6 +677,11 @@ export default function GerenciarUsuarios() {
       <EditDialog
         profile={editTarget}
         onClose={() => setEditTarget(null)}
+      />
+
+      <ResetPasswordDialog
+        profile={resetTarget}
+        onClose={() => setResetTarget(null)}
       />
 
       <DeleteDialog
