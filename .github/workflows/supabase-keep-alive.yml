@@ -2,21 +2,39 @@ name: Supabase Keep Alive
 
 # Evita que o projeto Supabase (plano free) seja pausado por inatividade (7 dias).
 # Requer os secrets: SUPABASE_URL e SUPABASE_ANON_KEY.
+# Não restaura um projeto já pausado: isso é feito no painel do Supabase.
 
 on:
   schedule:
-    - cron: "0 12 */3 * *" # a cada 3 dias
+    - cron: "17 9 * * *" # todo dia
   workflow_dispatch:
+
+permissions:
+  actions: write
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
+      # O GitHub desativa workflows agendados após 60 dias sem atividade no repo.
+      # Reativar o próprio workflow reinicia essa contagem.
+      - name: Manter o agendamento ativo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/supabase-keep-alive.yml/enable"
+
       - name: Ping Supabase REST API
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           status=$(curl -s -o /dev/null -w "%{http_code}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/clients?select=id&limit=1" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}")
+            --retry 3 --retry-delay 20 --retry-all-errors --max-time 30 \
+            "$SUPABASE_URL/rest/v1/clients?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY") || true
           echo "HTTP $status"
-          test "$status" -ge 200 && test "$status" -lt 300
+          if [[ "$status" != 2* ]]; then
+            echo "::error::Supabase não respondeu (HTTP $status). Verifique no painel se o projeto está pausado."
+            exit 1
+          fi
