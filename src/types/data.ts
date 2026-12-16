@@ -18,14 +18,13 @@ export interface Process {
 }
 
 /**
- * Fluxo comercial: prospeccao > qualificacao > proposta > contrato >
- * cliente (aceitou) | cancelado (recusou). Cliente ativo que sai vai para churn.
+ * Fluxo comercial: prospeccao (Para abordar) > abordado > qualificacao (Qualificado) >
+ * cliente (Fechado) | cancelado. Cliente ativo que sai vai para churn.
  */
 export type ClientStage =
   | "prospeccao"
+  | "abordado"
   | "qualificacao"
-  | "proposta"
-  | "contrato"
   | "cliente"
   | "cancelado"
   | "churn";

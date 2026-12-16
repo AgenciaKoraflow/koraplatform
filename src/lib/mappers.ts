@@ -73,11 +73,10 @@ export function mapDbClient(db: DbClientRow): Client {
     company: db.company ?? "",
     email: db.email ?? "",
     phone: db.phone ?? "",
-    // "negociacao" is the former name of the "contrato" stage
-    stage:
-      db.pipeline_stage === "negociacao"
-        ? "contrato"
-        : ((db.pipeline_stage as Client["stage"]) ?? "prospeccao"),
+    // Former "proposta", "contrato" and "negociacao" stages now count as qualified
+    stage: ["proposta", "contrato", "negociacao"].includes(db.pipeline_stage ?? "")
+      ? "qualificacao"
+      : ((db.pipeline_stage as Client["stage"]) ?? "prospeccao"),
     value:
       db.deal_value !== null && db.deal_value !== undefined
         ? formatValue(Number(db.deal_value))
