@@ -28,17 +28,16 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 const stageConfig = {
-  prospeccao: { label: "Prospecção", color: "bg-primary", bgColor: "bg-primary/10", textColor: "text-primary", borderColor: "border-primary/20" },
-  qualificacao: { label: "Qualificação", color: "bg-primary", bgColor: "bg-primary/10", textColor: "text-primary", borderColor: "border-primary/20" },
-  proposta: { label: "Proposta", color: "bg-primary", bgColor: "bg-primary/10", textColor: "text-primary", borderColor: "border-primary/20" },
-  contrato: { label: "Contrato", color: "bg-primary", bgColor: "bg-primary/10", textColor: "text-primary", borderColor: "border-primary/20" },
-  cliente: { label: "Cliente", color: "bg-green-500", bgColor: "bg-green-500/10", textColor: "text-green-500", borderColor: "border-green-500/20" },
+  prospeccao: { label: "Para abordar", color: "bg-primary", bgColor: "bg-primary/10", textColor: "text-primary", borderColor: "border-primary/20" },
+  abordado: { label: "Abordado", color: "bg-primary", bgColor: "bg-primary/10", textColor: "text-primary", borderColor: "border-primary/20" },
+  qualificacao: { label: "Qualificado", color: "bg-primary", bgColor: "bg-primary/10", textColor: "text-primary", borderColor: "border-primary/20" },
+  cliente: { label: "Fechado", color: "bg-green-500", bgColor: "bg-green-500/10", textColor: "text-green-500", borderColor: "border-green-500/20" },
   cancelado: { label: "Cancelado", color: "bg-red-500", bgColor: "bg-red-500/10", textColor: "text-red-500", borderColor: "border-red-500/20" },
 };
 
-// Fluxo: prospectar > qualificar > proposta > contrato > aceitou (cliente) | recusou (cancelado).
+// Fluxo: para abordar > abordado > qualificado > fechado (cliente) | cancelado.
 // Quem já foi cliente e saiu fica no quadro de Churn, não aqui.
-const stageOrder: (keyof typeof stageConfig)[] = ["prospeccao", "qualificacao", "proposta", "contrato", "cliente", "cancelado"];
+const stageOrder: (keyof typeof stageConfig)[] = ["prospeccao", "abordado", "qualificacao", "cliente", "cancelado"];
 
 export default function Funil() {
   const { addClient, updateClient, deleteClient, isAdding, isUpdating } = useClientMutations();
@@ -385,8 +384,8 @@ export default function Funil() {
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] sm:text-sm text-muted-foreground font-medium">Em Contrato</p>
-                  <p className="text-2xl font-bold text-foreground mt-1">{getClientsByStage('contrato').length}</p>
+                  <p className="text-[11px] sm:text-sm text-muted-foreground font-medium">Qualificados</p>
+                  <p className="text-2xl font-bold text-foreground mt-1">{getClientsByStage('qualificacao').length}</p>
                 </div>
                 <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
                   <Target className="w-6 h-6 text-primary" />
@@ -474,7 +473,7 @@ export default function Funil() {
                     {selectedStage === stage && stageClients.length > 0 && (
                       <div className="mt-4 pt-4 border-t border-border/50 space-y-2">
                         {stageClients.map((client) => {
-                          const proposalStatus = client.stage === "proposta" ? getProposalStatus(client.proposalSentDate) : null;
+                          const proposalStatus = client.stage === "qualificacao" ? getProposalStatus(client.proposalSentDate) : null;
                           
                           return (
                           <div 
@@ -562,7 +561,7 @@ export default function Funil() {
                 </div>
                 <div className="space-y-3">
                   {getClientsByStage(stage).map((client) => {
-                    const proposalStatus = client.stage === "proposta" ? getProposalStatus(client.proposalSentDate) : null;
+                    const proposalStatus = client.stage === "qualificacao" ? getProposalStatus(client.proposalSentDate) : null;
                     
                     return (
                     <Card 
@@ -655,7 +654,7 @@ export default function Funil() {
               </thead>
               <tbody className="divide-y divide-border">
                 {filteredClients.map((client, index) => {
-                  const proposalStatus = client.stage === "proposta" ? getProposalStatus(client.proposalSentDate) : null;
+                  const proposalStatus = client.stage === "qualificacao" ? getProposalStatus(client.proposalSentDate) : null;
                   
                   return (
                   <tr 
@@ -751,7 +750,7 @@ export default function Funil() {
         {viewMode === "grid" && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredClients.map((client, index) => {
-              const proposalStatus = client.stage === "proposta" ? getProposalStatus(client.proposalSentDate) : null;
+              const proposalStatus = client.stage === "qualificacao" ? getProposalStatus(client.proposalSentDate) : null;
               
               return (
               <Card 
@@ -924,8 +923,8 @@ export default function Funil() {
                 <BUSelect value={formData.bu} onChange={(bu) => setFormData({ ...formData, bu })} />
               </div>
             </div>
-            {/* Campo de data de envio da proposta - visível apenas quando estágio é "proposta" */}
-            {formData.stage === "proposta" && (
+            {/* Campo de data de envio da proposta - visível apenas quando estágio é "qualificacao" */}
+            {formData.stage === "qualificacao" && (
               <div className="space-y-2">
                 <Label htmlFor="proposalSentDate">Data de Envio da Proposta</Label>
                 <DatePicker

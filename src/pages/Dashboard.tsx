@@ -41,11 +41,10 @@ import type { Tables } from "@/integrations/supabase/types";
 type FinancialTransaction = Tables<"financial_transactions">;
 
 const PIPELINE_STAGES = [
-  { id: "prospeccao", label: "Prospecção", color: "bg-slate-400" },
-  { id: "qualificacao", label: "Qualificação", color: "bg-blue-500" },
-  { id: "proposta", label: "Proposta", color: "bg-violet-500" },
-  { id: "contrato", label: "Contrato", color: "bg-amber-500" },
-  { id: "cliente", label: "Cliente", color: "bg-emerald-500" },
+  { id: "prospeccao", label: "Para abordar", color: "bg-slate-400" },
+  { id: "abordado", label: "Abordado", color: "bg-blue-500" },
+  { id: "qualificacao", label: "Qualificado", color: "bg-amber-500" },
+  { id: "cliente", label: "Fechado", color: "bg-emerald-500" },
 ] as const;
 
 function formatCurrency(value: number): string {

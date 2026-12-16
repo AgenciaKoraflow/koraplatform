@@ -15,11 +15,10 @@ import { STATUS_LABELS, STATUS_COLORS, CATEGORY_LABELS } from "@/types/okr";
 import { cn } from "@/lib/utils";
 
 const PIPELINE_STAGES = [
-  { key: "prospeccao", label: "Prospecção", color: "bg-slate-400" },
-  { key: "qualificacao", label: "Qualificação", color: "bg-blue-400" },
-  { key: "proposta", label: "Proposta", color: "bg-amber-400" },
-  { key: "contrato", label: "Contrato", color: "bg-orange-500" },
-  { key: "cliente", label: "Ativo", color: "bg-emerald-500" },
+  { key: "prospeccao", label: "Para abordar", color: "bg-slate-400" },
+  { key: "abordado", label: "Abordado", color: "bg-blue-400" },
+  { key: "qualificacao", label: "Qualificado", color: "bg-amber-400" },
+  { key: "cliente", label: "Fechado", color: "bg-emerald-500" },
 ];
 
 const TASK_STATUS_LABELS: Record<string, string> = {
