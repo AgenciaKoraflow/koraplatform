@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import {
   BarChart3,
   Filter,
+  Handshake,
   Heart,
   FolderKanban,
   CheckSquare,
@@ -31,6 +32,7 @@ type NavItem = {
 
 const navigation: NavItem[] = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard, bu: "kora-corp" },
+  { name: "Comercial", href: "/comercial", icon: Handshake, bu: "kora-agents" },
   { name: "Funil", href: "/funil", icon: Filter, bu: "kora-agents" },
   { name: "Clientes", href: "/clientes", icon: Heart, bu: "kora-agents" },
   { name: "Contratos", href: "/contratos", icon: FileSignature, bu: "kora-agents" },
