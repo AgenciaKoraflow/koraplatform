@@ -29,7 +29,9 @@ export function Candidatos() {
     const aprovados = revisados.filter((c) => c.status === "aprovado").length;
     return { fonte, taxa: revisados.length ? `${Math.round((aprovados / revisados.length) * 100)}%` : "—", revisados: revisados.length };
   });
-  const lista = verTodos ? todos : todos.filter((c) => c.status === "novo" || c.status === "em_auditoria");
+  const peso = { alta: 0, media: 1, baixa: 2 } as const;
+  const lista = (verTodos ? todos : todos.filter((c) => c.status === "novo" || c.status === "em_auditoria"))
+    .slice().sort((a, b) => (a.prioridade ? peso[a.prioridade] : 3) - (b.prioridade ? peso[b.prioridade] : 3));
 
   return (
     <div className="space-y-4">
@@ -49,8 +51,16 @@ export function Candidatos() {
               <p className="text-sm font-medium">{c.nome}</p>
               <p className="text-xs text-muted-foreground">{[c.nicho, c.cidade, c.whatsapp, c.instagram, c.fonte].filter(Boolean).join(" · ")}</p>
               {c.motivo_descarte && <p className="text-xs text-muted-foreground">Descartado: {c.motivo_descarte}</p>}
+              {c.oportunidade && (
+                <div className="mt-2 text-xs space-y-1">
+                  <p><span className="font-medium">Oportunidade:</span> {c.oportunidade}</p>
+                  {c.servico_sugerido && <p><span className="font-medium">Oferta sugerida:</span> {c.servico_sugerido}</p>}
+                  {c.mensagem_sugerida && <p className="text-muted-foreground"><span className="font-medium text-foreground">1ª mensagem:</span> {c.mensagem_sugerida}</p>}
+                </div>
+              )}
             </div>
-            <span className="text-xs text-muted-foreground">{c.status.replace("_", " ")}</span>
+            {c.prioridade && <span className="text-xs border border-border rounded-md px-2 py-0.5">prioridade {c.prioridade}</span>}
+            <span className="text-xs text-muted-foreground">{c.status === "em_auditoria" ? "analisado" : c.status}</span>
             {(c.status === "novo" || c.status === "em_auditoria") && (
               <>
                 <Button size="sm" onClick={() => revisar.mutate({ id: c.id, status: "aprovado" })}>Aprovar</Button>

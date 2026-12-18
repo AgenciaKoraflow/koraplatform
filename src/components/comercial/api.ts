@@ -57,6 +57,8 @@ export interface Candidato {
   whatsapp: string | null; instagram: string | null; site: string | null; fonte: string | null;
   status: "novo" | "em_auditoria" | "aprovado" | "descartado";
   motivo_descarte: string | null; reabordar_apos: string | null;
+  porte: string | null; prioridade: "alta" | "media" | "baixa" | null; oportunidade: string | null;
+  servico_sugerido: string | null; mensagem_sugerida: string | null; analisado_em: string | null;
 }
 
 export async function unwrap<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>) {
